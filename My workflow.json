@@ -1,0 +1,579 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "whatsapp",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "name": "Incoming WhatsApp Message",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        -660,
+        220
+      ],
+      "id": "729cdf28-b386-46e3-aba5-84f4afc3b3d6",
+      "webhookId": "44f642e6-b0e1-4d09-ad49-3032c624d764"
+    },
+    {
+      "parameters": {
+        "requestMethod": "POST",
+        "url": "http://192.168.42.28:7000/send",
+        "options": {
+          "bodyContentType": "json"
+        },
+        "bodyParametersUi": {
+          "parameter": [
+            {
+              "name": "to",
+              "value": "={{$json[\"body\"][\"phone\"]}}"
+            },
+            {
+              "name": "message",
+              "value": "=🛒 للاستفسار عن منتج، يرجى كتابة اسم المنتج مثل: حليب أو جبنة."
+            }
+          ]
+        }
+      },
+      "name": "رد على خيار 1",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [
+        -180,
+        -40
+      ],
+      "id": "84e210af-119f-4817-a546-1c3eb7e97183"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://192.168.42.28:7000/send-image",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"to\": \"{{ $json[\"body\"][\"phone\"] }}\",\n  \"imageUrl\": \"https://i.ibb.co/LhzYsF56/Rami-Supermarket-We-Respond-Instantly.png\",\n  \"caption\": \"🎉 مرحبًا بك في *سوبر ماركت رامي*! 🛒\\n\\n1️⃣ للاستفسار عن منتج\\n2️⃣ لتسجيل طلب شراء\\n3️⃣ لتسجيل شكوى\\n...\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -180,
+        460
+      ],
+      "id": "612582f1-fbef-4b9c-a81b-f394a56df387",
+      "name": "رد على اول رسالة"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{$json[\"body\"][\"text\"].trim()}}",
+                    "rightValue": "1",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "07e0145c-dca8-4cc4-ae36-9dfcf28b3d08"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "CHOISE1"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "7591012b-67df-489b-b501-77e5b5d46e9d",
+                    "leftValue": "={{$json[\"body\"][\"text\"].trim()}}",
+                    "rightValue": "2",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "CHOISE2"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "ce2913f8-eb65-465e-ae7f-f6630642f22d",
+                    "leftValue": "={{$json[\"body\"][\"text\"].trim()}}",
+                    "rightValue": "3",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "CHOISE3"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "7bdb570e-730b-44f4-a0ed-1f0b63e9cec8",
+                    "leftValue": "={{$json[\"body\"][\"text\"].trim()}}",
+                    "rightValue": "4",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "CHOISE4"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "b7386ffb-ba74-4f21-ab6f-a76c4ef55abd",
+                    "leftValue": "={{$json[\"body\"][\"text\"].trim()}}",
+                    "rightValue": "5",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "CHOISE5"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "7d6e19bd-cc28-41f3-8138-b76def31d4ac",
+                    "leftValue": "={{$json[\"body\"][\"text\"].trim()}}",
+                    "rightValue": "6",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "CHOISE6"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "f808a5ff-89d1-4dc7-b21d-578d89752c77",
+                    "leftValue": "={{$json[\"body\"][\"isNewMsg\"]}}",
+                    "rightValue": "true",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "CHOISE7"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -440,
+        140
+      ],
+      "id": "c66f668e-6401-4bac-8b35-969176e09b34",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "requestMethod": "POST",
+        "url": "http://192.168.42.28:7000/send",
+        "options": {
+          "bodyContentType": "json"
+        },
+        "bodyParametersUi": {
+          "parameter": [
+            {
+              "name": "to",
+              "value": "={{$json[\"body\"][\"phone\"]}}"
+            },
+            {
+              "name": "message",
+              "value": "=📩 يرجى كتابة الملاحظة أو الشكوى وسنقوم بالرد بأسرع وقت."
+            }
+          ]
+        }
+      },
+      "name": "3رد على خيار",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [
+        -180,
+        140
+      ],
+      "id": "48e9586c-2aeb-4510-9bc4-02b486cc3744"
+    },
+    {
+      "parameters": {
+        "requestMethod": "POST",
+        "url": "http://192.168.42.28:7000/send",
+        "options": {
+          "bodyContentType": "json"
+        },
+        "bodyParametersUi": {
+          "parameter": [
+            {
+              "name": "to",
+              "value": "={{$json[\"body\"][\"phone\"]}}"
+            },
+            {
+              "name": "message",
+              "value": "=📝 يرجى كتابة الطلب بصيغة مثل: 2 كغ سكر و1 لتر زيت"
+            }
+          ]
+        }
+      },
+      "name": "2رد على خيار",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [
+        -180,
+        60
+      ],
+      "id": "80ad5ca4-80ad-4c42-9345-576e7954dd33"
+    },
+    {
+      "parameters": {
+        "requestMethod": "POST",
+        "url": "http://192.168.42.28:7000/send",
+        "options": {
+          "bodyContentType": "json"
+        },
+        "bodyParametersUi": {
+          "parameter": [
+            {
+              "name": "to",
+              "value": "={{$json[\"body\"][\"phone\"]}}"
+            },
+            {
+              "name": "message",
+              "value": "=📦 المنتجات المتوفرة: تفاح 🍎، موز 🍌، حليب 🥛، جبن 🧀"
+            }
+          ]
+        }
+      },
+      "name": "4رد على خيار",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [
+        -180,
+        220
+      ],
+      "id": "f9b5721f-8448-4622-8ee5-26802788dca2"
+    },
+    {
+      "parameters": {
+        "requestMethod": "POST",
+        "url": "http://192.168.42.28:7000/send",
+        "options": {
+          "bodyContentType": "json"
+        },
+        "bodyParametersUi": {
+          "parameter": [
+            {
+              "name": "to",
+              "value": "={{$json[\"body\"][\"phone\"]}}"
+            },
+            {
+              "name": "message",
+              "value": "=🛵 شكراً، سيتم تأكيد الطلب وتوصيله قريباً."
+            }
+          ]
+        }
+      },
+      "name": "رد على خيار5",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [
+        -180,
+        300
+      ],
+      "id": "23c8bec0-8d80-4b44-b1fc-6ba0bf638aa4"
+    },
+    {
+      "parameters": {
+        "requestMethod": "POST",
+        "url": "http://192.168.42.28:7000/send",
+        "options": {
+          "bodyContentType": "json"
+        },
+        "bodyParametersUi": {
+          "parameter": [
+            {
+              "name": "to",
+              "value": "={{$json[\"body\"][\"phone\"]}}"
+            },
+            {
+              "name": "message",
+              "value": "=💬 يمكنك الآن كتابة أي استفسار، وسنرد عليك مباشرة!"
+            }
+          ]
+        }
+      },
+      "name": "رد على خيار 6",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [
+        -180,
+        380
+      ],
+      "id": "284c0d0a-6ac2-4060-add7-a47fa1c95177"
+    },
+    {
+      "parameters": {
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "incoming_messages",
+          "mode": "list",
+          "cachedResultName": "incoming_messages"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "phone_number": "{{ $json[\"phone\"] }}",
+            "message_text": "{{ $json[\"text\"] }}",
+            "received_at": "={{ new Date().toISOString() }}\n",
+            "id": 0
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "phone_number",
+              "displayName": "phone_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "message_text",
+              "displayName": "message_text",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "received_at",
+              "displayName": "received_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        40,
+        60
+      ],
+      "id": "b5b5c011-ac2b-4f55-933b-c8e1e7a06d70",
+      "name": "Insert rows in a table",
+      "credentials": {
+        "postgres": {
+          "id": "oQzOf2VrgFHSPR4V",
+          "name": "Postgres account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Incoming WhatsApp Message": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "رد على خيار 1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "2رد على خيار",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "3رد على خيار",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "4رد على خيار",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "رد على خيار5",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "رد على خيار 6",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "رد على اول رسالة",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "2رد على خيار": {
+      "main": [
+        [
+          {
+            "node": "Insert rows in a table",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": "BoJmAHTUaRSm5URJ"
+  },
+  "versionId": "903e83d1-2c47-453d-8048-95210f3428e0",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "2b70521f4779910fcf31deabcf416443d3eb4f866bc50db609e2ab56f4292d64"
+  },
+  "id": "BoJmAHTUaRSm5URJ",
+  "tags": []
+}

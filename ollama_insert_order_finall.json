@@ -1,0 +1,257 @@
+{
+  "name": "ollama_insert_order_finall",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "whatsapp",
+        "options": {}
+      },
+      "name": "Webhook WhatsApp",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        -540,
+        60
+      ],
+      "id": "b08ca0cb-fd0d-46ef-a602-6e61039995fb",
+      "webhookId": "00fb8aa7-ba67-49b2-af8b-b02395123c02"
+    },
+    {
+      "parameters": {
+        "functionCode": "const raw = $json.response;\n\nif (!raw || typeof raw !== \"string\") {\n  throw new Error(\"❌ الرد غير صالح من Ollama\");\n}\n\nconst match = raw.match(/\\[\\s*{[\\s\\S]*?}\\s*\\]/);\n\nif (!match) {\n  throw new Error(\"❌ لم يتم العثور على JSON\");\n}\n\nlet items = [];\ntry {\n  items = JSON.parse(match[0]);\n} catch (e) {\n  throw new Error(\"❌ JSON غير قابل للتحليل: \" + e.message);\n}\n\nif (!Array.isArray(items) || items.length === 0) {\n  throw new Error(\"❌ العناصر غير موجودة أو ليست مصفوفة\");\n}\nconst phone = $json.phone || $node[\"Parse Message\"].json.phone;\nreturn [{\n  json: {\n    phone: phone,\n    items: items\n  }\n}];\n"
+      },
+      "name": "Parse LLM Response",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        120
+      ],
+      "id": "bb13cbf7-0616-464d-8ddf-9099dd2ec593"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:11434/api/generate",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"deepseek-r1:8b\",\n  \"prompt\": \"استخرج الطلب التالي بصيغة JSON فقط بدون شرح:\\n\\\"\\\"\\\"{{ $json.text }}\\\"\\\"\\\"\\nالنتيجة المطلوبة:\\n[\\n  { \\\"product\\\": \\\"سكر\\\", \\\"quantity\\\": 1 },\\n  { \\\"product\\\": \\\"حليب\\\", \\\"quantity\\\": 2 }\\n]\",\n  \"stream\": false\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -200,
+        -100
+      ],
+      "id": "5c903f64-e76e-44cd-9a48-2157b372d0cc",
+      "name": "Ask Ollama"
+    },
+    {
+      "parameters": {
+        "functionCode": "const phone = $json.body.phone || \"❌\";\nconst text = $json.body.text || \"\";\nconst isNewMsg = $json.body.isNewMsg || false;\nconst lowerText = text.toLowerCase().trim();\n\nreturn [{\n  json: {\n    phone,\n    text,\n    lowerText,\n    isNewMsg\n  }\n}];\n\n"
+      },
+      "name": "Parse Message",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        -360,
+        -40
+      ],
+      "id": "c357202d-f139-442d-a8f5-379c5dc07294"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "984a5c28-0e8a-423c-b015-fd2209366358",
+              "name": "order_id",
+              "value": "={{ $json.id}}",
+              "type": "string"
+            },
+            {
+              "id": "65b5426a-d6e5-4654-9a0c-84c8559e952c",
+              "name": "=itemsJson",
+              "value": "={{ $('Parse LLM Response').item.json.items }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        160,
+        80
+      ],
+      "id": "a578f1a3-0555-4e62-b546-649179fb2685",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "WITH customer AS (\n  SELECT id FROM customers WHERE phone = '{{ $json.phone }}' LIMIT 1\n)\nINSERT INTO orders (customer_id)\nVALUES ((SELECT id FROM customer))\nRETURNING id;\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        40,
+        -200
+      ],
+      "id": "15bed809-90a1-449a-8f3f-9864b29d6c89",
+      "name": "insert",
+      "credentials": {
+        "postgres": {
+          "id": "oQzOf2VrgFHSPR4V",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO order_items (order_id, product_id, quantity, price)\nSELECT\n {{ $json[\"order_id\"] }},\n  p.id,\n  i.quantity,\n  p.price\nFROM jsonb_to_recordset('{{ $json.itemsJson }}'::jsonb) AS i(product text, quantity int)\nJOIN products p ON LOWER(TRIM(p.name)) = LOWER(TRIM(i.product));\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        380,
+        -100
+      ],
+      "id": "89ca9bba-3272-40c9-83bf-743e706ce989",
+      "name": "Execute a SQL query",
+      "credentials": {
+        "postgres": {
+          "id": "oQzOf2VrgFHSPR4V",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://192.168.42.108:7000/send",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "to",
+              "value": "={{ $('Parse LLM Response').item.json.phone }}"
+            },
+            {
+              "name": "message",
+              "value": "✅ تم تسجيل طلبك بنجاح وسنقوم بتجهيزه حالاً!"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        420,
+        160
+      ],
+      "id": "3eb0f9bd-c210-412a-a5e4-f0da49291a62",
+      "name": "HTTP Request"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook WhatsApp": {
+      "main": [
+        [
+          {
+            "node": "Parse Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse LLM Response": {
+      "main": [
+        [
+          {
+            "node": "insert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask Ollama": {
+      "main": [
+        [
+          {
+            "node": "Parse LLM Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Message": {
+      "main": [
+        [
+          {
+            "node": "Ask Ollama",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Execute a SQL query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "insert": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute a SQL query": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": "AB4if81luT6QMjuT"
+  },
+  "versionId": "24da48b6-f0dd-4597-a6b4-9dcdfb3bd545",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "2b70521f4779910fcf31deabcf416443d3eb4f866bc50db609e2ab56f4292d64"
+  },
+  "id": "AB4if81luT6QMjuT",
+  "tags": []
+}
